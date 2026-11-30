@@ -6,11 +6,10 @@ services:
     command: node web/main.js
     container_name: ddm
     environment:
-      CONFIG_DB_URL: mongodb://ddmWeb:CawaTezu73@svcdb:27017/config?authSource=admin
-      MONGO_URL: mongodb://ddmWeb:CawaTezu73@svcdb:27017/config?authSource=admin
-      METEOR_DB_URL: mongodb://ddm:CawaTezu73@webdb:27017/meteor?authSource=admin
+      CONFIG_DB_URL: mongodb://ddmWeb:CawaTezu73@ddm-db:27017/config?authSource=admin
+      MONGO_URL: mongodb://ddmWeb:CawaTezu73@ddm-db:27017/config?authSource=admin
+      METEOR_DB_URL: mongodb://ddm:CawaTezu73@ddm-db:27017/meteor?authSource=admin
       ROOT_URL: http://ddm
-      # MAIL_URL: smtp://user:password@mailhost:port/
       METEOR_PROFILE: 0
       # DANTE_INTERFACE: eth0
       DDM_CONFIG_PORT: 3000
@@ -35,33 +34,17 @@ services:
       - ./containers/nginx/conf.d/:/etc/nginx/conf.d/:ro
       - ./containers/nginx/ssl/:/etc/nginx/ssl/:ro
 
-  webdb:
+  ddm-db:
     image: mongo:7.0
-    container_name: ddm-webdb
+    container_name: ddm-db
     restart: always
-    ports:
-      - 27017:27017
     environment:
       MONGO_INITDB_ROOT_USERNAME: admin
       MONGO_INITDB_ROOT_PASSWORD: CawaTezu73
       MONGO_INITDB_DATABASE: admin
     volumes:
-      - webdb_data:/data/db
-      - ./containers/webdb:/docker-entrypoint-initdb.d:ro
-
-  svcdb:
-    image: mongo:7.0
-    container_name: ddm-svcdb
-    restart: always
-    ports:
-      - 27018:27017
-    environment:
-      MONGO_INITDB_ROOT_USERNAME: admin
-      MONGO_INITDB_ROOT_PASSWORD: CawaTezu73
-      MONGO_INITDB_DATABASE: admin
-    volumes:
-      - svcdb_data:/data/db
-      - ./containers/svcdb:/docker-entrypoint-initdb.d:ro
+      - ddm-db:/data/db
+      - ./containers/ddm-db/:/docker-entrypoint-initdb.d/:ro
 
   mongo-express:
     image: mongo-express:latest
@@ -69,8 +52,8 @@ services:
     ports:
       - "27081:8081"
     environment:
-      ME_CONFIG_MONGODB_URL: mongodb://admin:CawaTezu73@svcdb:27017/config?authSource=admin
-      ME_CONFIG_BASICAUTH_ENABLED: "false"
+      ME_CONFIG_MONGODB_URL: mongodb://admin:CawaTezu73@ddm-db:27017/config?authSource=admin
+      ME_CONFIG_BASICAUTH_ENABLED: false
       # ME_CONFIG_BASICAUTH_USERNAME: admin
       # ME_CONFIG_BASICAUTH_PASSWORD: CawaTezu73
 
@@ -88,8 +71,7 @@ services:
 #       - openldap-data:/var/lib/openldap/openldap-data
 #
 volumes:
-  webdb_data:
-  svcdb_data:
+  ddm-db:
 #   openldap-config:
 #     external: true
 #   openldap-data:
