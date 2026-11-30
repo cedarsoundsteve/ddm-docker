@@ -10,7 +10,7 @@ services:
       MONGO_URL: mongodb://ddmWeb:CawaTezu73@svcdb:27017/config?authSource=admin
       METEOR_DB_URL: mongodb://ddm:CawaTezu73@webdb:27017/meteor?authSource=admin
       ROOT_URL: http://ddm
-      MAIL_URL: smtp://user:password@mailhost:port/
+      # MAIL_URL: smtp://user:password@mailhost:port/
       METEOR_PROFILE: 0
       # DANTE_INTERFACE: eth0
       DDM_CONFIG_PORT: 3000
@@ -20,13 +20,20 @@ services:
       DDM_RAW_CONTROL_PORT: 8001
       DDM_WEB_START_CLOUD_BACKEND_ONLY: true
       PORT: 3000
-    ports:
-      - 3000:3000
-      - 4000:4000
 
   nginx:
-    image: nginx:1.22
+    image: nginx:1.27-alpine
     container_name: nginx
+    restart: unless-stopped
+    depends_on:
+      - ddm
+    ports:
+      - 6080:80
+      - 6443:443
+    volumes:
+      - ./containers/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./containers/nginx/conf.d/:/etc/nginx/conf.d/:ro
+      - ./containers/nginx/ssl/:/etc/nginx/ssl/:ro
 
   webdb:
     image: mongo:7.0
@@ -40,7 +47,7 @@ services:
       MONGO_INITDB_DATABASE: admin
     volumes:
       - webdb_data:/data/db
-      - ./container/webdb:/docker-entrypoint-initdb.d:ro
+      - ./containers/webdb:/docker-entrypoint-initdb.d:ro
 
   svcdb:
     image: mongo:7.0
@@ -54,7 +61,7 @@ services:
       MONGO_INITDB_DATABASE: admin
     volumes:
       - svcdb_data:/data/db
-      - ./container/svcdb:/docker-entrypoint-initdb.d:ro
+      - ./containers/svcdb:/docker-entrypoint-initdb.d:ro
 
   mongo-express:
     image: mongo-express:latest

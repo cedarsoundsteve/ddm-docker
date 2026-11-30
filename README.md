@@ -5,7 +5,8 @@ The design goal is to rely on docker-native constructs and best practices for se
 
 
 TODO:
-- combine web and svc instances of mongodb into one
-- configure nginx container
-- ddm-web container build process should include downloading and/or extracting the DDM distribution into the container image
-- letsencrypt for ssl certs?
+- [ ] combine web and svc instances of mongodb into one
+- [x] configure nginx container
+- [ ] ddm-web container build process should include downloading and/or extracting the DDM distribution into the container image
+- [ ] letsencrypt for ssl certs?
+- [ ] structured logging
