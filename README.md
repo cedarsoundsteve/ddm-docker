@@ -8,9 +8,8 @@ TODO:
 - [x] combine web and svc instances of mongodb into one
 - [x] configure nginx container
 - [x] add a netaudio container to provide a virtual dante device
-- [ ] ddm-web container build process should include downloading and/or extracting the DDM distribution into the container image
+- [x] ddm-web container build process should include downloading and/or extracting the DDM distribution into the container image
 - [ ] review ports and firewall requirements
-- [ ] why does the ddm "node web/main.js" command work from the docker compose file but not in the Dockerfile?
 - [ ] letsencrypt for ssl certs?
 - [ ] structured logging
 - [ ] LDAP integration

@@ -1,31 +1,21 @@
 services:
-  ddm:
-    build:
-      context: .
-      dockerfile: ./containers/ddm/Dockerfile
-    command: node web/main.js
-    container_name: ddm
+  ddm-web:
+    build: ./containers/ddm-web
+    container_name: ddm-web
     environment:
       CONFIG_DB_URL: mongodb://ddmWeb:CawaTezu73@ddm-db:27017/config?authSource=admin
       MONGO_URL: mongodb://ddmWeb:CawaTezu73@ddm-db:27017/config?authSource=admin
-      METEOR_DB_URL: mongodb://ddm:CawaTezu73@ddm-db:27017/meteor?authSource=admin
       ROOT_URL: http://ddm
-      METEOR_PROFILE: 0
-      # DANTE_INTERFACE: eth0
-      DDM_CONFIG_PORT: 3000
-      DDM_DEVICE_PORT: 8000
-      DDM_LOGIN_PORT: 8443
-      DDM_CONTROL_PORT: 8001
-      DDM_RAW_CONTROL_PORT: 8001
-      DDM_WEB_START_CLOUD_BACKEND_ONLY: true
       PORT: 3000
+    depends_on:
+      - ddm-db
 
   nginx:
     image: nginx:1.27-alpine
     container_name: nginx
     restart: unless-stopped
     depends_on:
-      - ddm
+      - ddm-web
     ports:
       - 6080:80
       - 6443:443
@@ -56,6 +46,8 @@ services:
       ME_CONFIG_BASICAUTH_ENABLED: false
       # ME_CONFIG_BASICAUTH_USERNAME: admin
       # ME_CONFIG_BASICAUTH_PASSWORD: CawaTezu73
+    depends_on:
+      - ddm-db
 
   netaudio:
     build:
