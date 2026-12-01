@@ -57,6 +57,13 @@ services:
       # ME_CONFIG_BASICAUTH_USERNAME: admin
       # ME_CONFIG_BASICAUTH_PASSWORD: CawaTezu73
 
+  netaudio:
+    build:
+      context: .
+      dockerfile: ./containers/netaudio/Dockerfile
+    command: ["virtual",  "start", "-f"]
+    container_name: netaudio
+
 #   openldap:
 #     image: dhi.io/openldap
 #     container_name: openldap
